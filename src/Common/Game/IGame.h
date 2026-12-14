@@ -17,6 +17,7 @@ enum class GameId : std::uint8_t
     IW4,
     IW4MS, // Microsoft x64 release
     IW5,
+    IW5X64, // MW3 Steam x64 release
     QOS,
     T4,
     T5,
@@ -54,6 +55,7 @@ static constexpr const char* GameId_Names[]{
     "IW4",
     "IW4MS",
     "IW5",
+    "IW5X64",
     "QOS",
     "T4",
     "T5",

@@ -4,6 +4,7 @@
 #include "IW4/CommonAssetIW4.h"
 #include "IW4MS/CommonAssetIW4MS.h"
 #include "IW5/CommonAssetIW5.h"
+#include "IW5X64/CommonAssetIW5X64.h"
 #include "QOS/CommonAssetQOS.h"
 #include "T4/CommonAssetT4.h"
 #include "T5/CommonAssetT5.h"
@@ -18,6 +19,7 @@ ICommonAssetTypeMapper* ICommonAssetTypeMapper::GetCommonAssetMapperByGame(GameI
         new IW4::CommonAssetTypeMapper(),
         new IW4MS::CommonAssetTypeMapper(),
         new IW5::CommonAssetTypeMapper(),
+        new IW5X64::CommonAssetTypeMapper(),
         new QOS::CommonAssetTypeMapper(),
         new T4::CommonAssetTypeMapper(),
         new T5::CommonAssetTypeMapper(),

@@ -4,6 +4,7 @@
 #include "Game/IW4/ObjCompilerIW4.h"
 #include "Game/IW4MS/ObjCompilerIW4MS.h"
 #include "Game/IW5/ObjCompilerIW5.h"
+#include "Game/IW5X64/ObjCompilerIW5X64.h"
 #include "Game/QOS/ObjCompilerQOS.h"
 #include "Game/T4/ObjCompilerT4.h"
 #include "Game/T5/ObjCompilerT5.h"
@@ -18,6 +19,7 @@ const IObjCompiler* IObjCompiler::GetObjCompilerForGame(GameId game)
         new IW4::ObjCompiler(),
         new IW4MS::ObjCompiler(),
         new IW5::ObjCompiler(),
+        new IW5X64::ObjCompiler(),
         new QOS::ObjCompiler(),
         new T4::ObjCompiler(),
         new T5::ObjCompiler(),

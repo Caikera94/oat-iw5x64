@@ -1,4 +1,4 @@
-#options GAME (IW3, IW4, IW4MS, IW5, T4, T5, T6)
+#options GAME (IW3, IW4, IW4MS, IW5, IW5X64, T4, T5, T6)
 
 #filename "Game/" + GAME + "/Material/JsonMaterialLoader" + GAME + ".cpp"
 
@@ -20,6 +20,12 @@
 #define FEATURE_IW5
 #define HAS_WATER
 #define GAME_LOWER "iw5"
+#elif GAME == "IW5X64"
+// IW5X64 is IW5 built for x64, so it takes the same branches as IW5.
+#define FEATURE_IW5
+#define HAS_WATER
+#define GAME_LOWER "iw5"
+#define FEATURE_IW5X64
 #elif GAME == "T4"
 #define FEATURE_T4
 #define HAS_WATER
@@ -153,7 +159,7 @@ namespace
             water.codeConstant[2] = jWater.codeConstant[2];
             water.codeConstant[3] = jWater.codeConstant[3];
 
-#ifdef FEATURE_IW4MS
+#if defined(FEATURE_IW4MS) || defined(FEATURE_IW5X64)
             // This build splits H0 into two planar float arrays, so the two halves
             // are read back separately. The dumper writes them as h0 and h0Part1
             // for the same reason.

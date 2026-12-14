@@ -262,7 +262,8 @@ ZoneCode.Assets = {
 }
 
 ZoneCode.Assets64 = {
-    IW4MS = ZoneCode.Assets.IW4
+    IW4MS = ZoneCode.Assets.IW4,
+    IW5X64 = ZoneCode.Assets.IW5
 }
 
 local function collectPerAsset(games, suffix)
@@ -385,6 +386,9 @@ function ZoneCode:project()
         ZoneCodeGenerator:use()
 
         filter { "files:**IW4MS.gen", "platforms:x86" }
+            flags { "ExcludeFromBuild" }
+
+        filter { "files:**IW5X64.gen", "platforms:x86" }
             flags { "ExcludeFromBuild" }
 
         filter "files:**.gen"

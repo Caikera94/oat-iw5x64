@@ -4,6 +4,7 @@
 #include "Game/IW4/Image/ImageToCommonConverterIW4.h"
 #include "Game/IW4MS/Image/ImageToCommonConverterIW4MS.h"
 #include "Game/IW5/Image/ImageToCommonConverterIW5.h"
+#include "Game/IW5X64/Image/ImageToCommonConverterIW5X64.h"
 #include "Game/QOS/Image/ImageToCommonConverterQOS.h"
 #include "Game/T4/Image/ImageToCommonConverterT4.h"
 #include "Game/T5/Image/ImageToCommonConverterT5.h"
@@ -20,6 +21,7 @@ namespace image
             new ToCommonConverterIW4(),
             new ToCommonConverterIW4MS(),
             new ToCommonConverterIW5(),
+            new ToCommonConverterIW5X64(),
             new ToCommonConverterQOS(),
             new ToCommonConverterT4(),
             new ToCommonConverterT5(),

@@ -6,6 +6,7 @@
 #include "Game/GameLanguage.h"
 #include "Game/IW4MS/IW4MS.h"
 #include "Game/IW4MS/ZoneConstantsIW4MS.h"
+#include "Loading/ZoneWordSizeDetection.h"
 #include "Loading/Processor/ProcessorAuthedBlocks.h"
 #include "Loading/Processor/ProcessorCaptureData.h"
 #include "Loading/Processor/ProcessorInflate.h"
@@ -130,9 +131,23 @@ namespace
 
 namespace IW4MS
 {
-    std::optional<ZoneLoaderInspectionResult> ZoneLoaderFactory::InspectZoneHeader([[maybe_unused]] ZoneDataPeeking& filePeek) const
+    std::optional<ZoneLoaderInspectionResult> ZoneLoaderFactory::InspectZoneHeader(ZoneDataPeeking& filePeek) const
     {
-        return std::nullopt;
+        // The header is the same as retail IW4, so only zones whose content is laid out for x64 are claimed,
+        // signed (multiplayer) and unsigned alike.
+        const auto headerInfo = InspectHeader(filePeek.PeekStruct<ZoneHeader>());
+        if (!headerInfo || !zone_word_size::IsZoneX64(filePeek, 0x28u))
+            return std::nullopt;
+
+        return ZoneLoaderInspectionResult{
+            .m_game_id = GameId::IW4MS,
+            .m_endianness = GameEndianness::LE,
+            .m_word_size = GameWordSize::ARCH_64,
+            .m_platform = GamePlatform::PC,
+            .m_is_official = headerInfo->m_is_official,
+            .m_is_signed = headerInfo->m_is_signed,
+            .m_is_encrypted = false,
+        };
     }
 
     std::unique_ptr<ZoneLoader> ZoneLoaderFactory::CreateLoaderForHeader(ZoneDataPeeking& filePeek,

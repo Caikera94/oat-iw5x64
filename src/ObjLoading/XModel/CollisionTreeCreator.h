@@ -1,6 +1,14 @@
 #pragma once
 
+#ifdef _MSC_VER
+// Newer MSVC (VS 2026) flags a discarded [[nodiscard]] frexp result inside Eigen's SafeScaling.h.
+#pragma warning(push)
+#pragma warning(disable : 4834)
+#endif
 #include <Eigen>
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 #include <array>
 #include <cstdint>
 #include <memory>

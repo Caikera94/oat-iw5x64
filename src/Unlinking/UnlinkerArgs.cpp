@@ -98,7 +98,8 @@ const CommandLineOption* const OPTION_GAME =
     .WithLongName("game")
     .WithDescription("Loads zones as the specified game instead of detecting the game from the fastfile header. "
                      "Required for IW4MS, whose retail Microsoft x64 fastfiles have the same header as retail IW4 x86 ones. "
-                     "Valid values: IW3, IW4, IW4MS, IW5, T4, T5, T6.")
+                     "IW5X64 (MW3 Steam x64) is detected automatically and needs an x64 build. "
+                     "Valid values: IW3, IW4, IW4MS, IW5, IW5X64, T4, T5, T6.")
     .WithParameter("gameName")
     .Build();
 
@@ -153,6 +154,13 @@ const CommandLineOption* const OPTION_LEGACY_MENUS =
     .WithDescription("Dumps menus with a compatibility mode to work with applications not compatible with the newer dumping mode.")
     .Build();
 
+const CommandLineOption* const OPTION_RESTRICT_ZONE_DEF =
+    CommandLineOption::Builder::Create()
+    .WithLongName("restrict-zone-def")
+    .WithDescription("Only lists the asset types selected with --include-assets/--exclude-assets in the dumped zone definition. "
+                     "By default the zone definition lists every asset, like OAT 0.34.1, so a zone relinked with --load keeps all of them.")
+    .Build();
+
 // clang-format on
 
 const CommandLineOption* const COMMAND_LINE_OPTIONS[]{
@@ -175,6 +183,7 @@ const CommandLineOption* const COMMAND_LINE_OPTIONS[]{
     OPTION_EXCLUDE_ASSETS,
     OPTION_INCLUDE_ASSETS,
     OPTION_LEGACY_MENUS,
+    OPTION_RESTRICT_ZONE_DEF,
 };
 
 UnlinkerArgs::UnlinkerArgs()
@@ -183,6 +192,7 @@ UnlinkerArgs::UnlinkerArgs()
       m_zone_pattern(R"(\?zone\?)"),
       m_task(ProcessingTask::DUMP),
       m_minimal_zone_def(false),
+      m_restrict_zone_def(false),
       m_asset_type_handling(AssetTypeHandling::EXCLUDE),
       m_skip_obj(false),
       m_use_gdt(false)
@@ -344,6 +354,7 @@ bool UnlinkerArgs::ParseArgs(const int argc, const char** argv, bool& shouldCont
 
     // -min; --minimal-zone
     m_minimal_zone_def = m_argument_parser.IsOptionSpecified(OPTION_MINIMAL_ZONE_FILE);
+    m_restrict_zone_def = m_argument_parser.IsOptionSpecified(OPTION_RESTRICT_ZONE_DEF);
 
     // -l; --load
     if (m_argument_parser.IsOptionSpecified(OPTION_LOAD))

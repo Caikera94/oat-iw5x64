@@ -1,5 +1,11 @@
 # ![OpenAssetTools Logo](repo/logo_64_64.png) OpenAssetTools
 
+> **About this fork:** based on [iw4x-x64/oat](https://github.com/iw4x-x64/oat) (itself a fork of [Laupetin/OpenAssetTools](https://github.com/Laupetin/OpenAssetTools)).
+> It adds **IW5X64**: loading and linking the fastfiles of the Steam x64 release of Modern Warfare 3 (2011),
+> plus auto-detection of 32/64-bit zones for MW2 (IW4/IW4MS) and MW3 (IW5/IW5X64).
+> All 282 MW3 x64 and 96 MW2 x64 zones load with exact block sizes; relinked localize/stringtable zones were tested in-game.
+> Built for the PT-BR translation of MW2/MW3. Licensed under GPL-3.0, like the original project.
+
 [![GitHub Release](https://img.shields.io/github/v/release/laupetin/openassettools)](https://github.com/Laupetin/OpenAssetTools/releases/latest)
 [![GitHub commits since latest release](https://img.shields.io/github/commits-since/laupetin/openassettools/latest)](https://github.com/Laupetin/OpenAssetTools/releases/latest)
 [![GitHub branch check runs](https://img.shields.io/github/check-runs/laupetin/openassettools/main)](https://github.com/Laupetin/OpenAssetTools/actions)
@@ -15,6 +21,7 @@ It currently offers support for the PC versions of:
 - [IW4 (Modern Warfare 2 - 2009)](https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_2)
 - [IW4MS (Modern Warfare 2 - Microsoft x64 release)](https://www.xbox.com/en-CA/games/store/call-of-duty-modern-warfare-2-2009/9P31HFP7L9WT/0010)
 - [IW5 (Modern Warfare 3 - 2011)](https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_3)
+- IW5X64 (Modern Warfare 3 - Steam x64 release)
 - [QOS (007: Quantum of Solace - 2008)](https://en.wikipedia.org/wiki/007:_Quantum_of_Solace)
 - [T4 (World at War - 2008)](https://en.wikipedia.org/wiki/Call_of_Duty:_World_at_War)
 - [T5 (Black Ops - 2010)](https://en.wikipedia.org/wiki/Call_of_Duty:_Black_Ops)

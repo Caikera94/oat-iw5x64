@@ -51,6 +51,7 @@ public:
     ProcessingTask m_task;
     std::string m_output_folder;
     bool m_minimal_zone_def;
+    bool m_restrict_zone_def;
 
     std::vector<std::string> m_specified_asset_types;
     std::unordered_map<std::string, size_t> m_specified_asset_type_map;

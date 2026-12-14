@@ -5,6 +5,7 @@
 #include "Game/IW5/GameIW5.h"
 #include "Game/IW5/IW5.h"
 #include "Game/IW5/ZoneConstantsIW5.h"
+#include "Game/IW5X64/ZoneWordSizeDetectionIW5X64.h"
 #include "Loading/Processor/ProcessorAuthedBlocks.h"
 #include "Loading/Processor/ProcessorCaptureData.h"
 #include "Loading/Processor/ProcessorInflate.h"
@@ -125,6 +126,10 @@ std::optional<ZoneLoaderInspectionResult> ZoneLoaderFactory::InspectZoneHeader(Z
 {
     const auto& header = filePeek.PeekStruct<ZoneHeader>();
     if (header.m_version != ZoneConstants::ZONE_VERSION)
+        return std::nullopt;
+
+    // MW3 Steam x64 fastfiles share this header. They are loaded by IW5X64.
+    if (IW5X64::IsZoneX64(filePeek))
         return std::nullopt;
 
     if (!memcmp(header.m_magic, ZoneConstants::MAGIC_SIGNED_INFINITY_WARD, std::char_traits<char>::length(ZoneConstants::MAGIC_SIGNED_INFINITY_WARD)))

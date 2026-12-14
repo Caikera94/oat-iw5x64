@@ -37,6 +37,12 @@ workspace "OpenAssetTools"
         }
     filter {}
 
+    -- Link the MSVC runtime statically (/MT, /MTd) so the tools run on machines without the
+    -- Visual C++ Redistributable, e.g. when they are bundled inside a translation installer.
+    filter "system:windows"
+        staticruntime "On"
+    filter {}
+
     filter "platforms:x86"
         architecture "x86"
         defines "ARCH_x86"

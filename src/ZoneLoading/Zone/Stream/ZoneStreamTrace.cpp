@@ -1,5 +1,6 @@
 #include "ZoneStreamTrace.h"
 
+#include <cstdlib>
 #include <format>
 #include <fstream>
 
@@ -19,7 +20,9 @@ namespace zone_trace
         public:
             explicit FileSink(const std::string& path)
                 : m_stream(path, std::ios::out | std::ios::trunc),
-                  m_sequence(0u)
+                  m_sequence(0u),
+                  // Set OAT_TRACE_FLUSH to keep every record when the loader crashes mid zone.
+                  m_flush(std::getenv("OAT_TRACE_FLUSH") != nullptr)
             {
             }
 
@@ -45,11 +48,15 @@ namespace zone_trace
                                         offsetAfter,
                                         detail,
                                         text);
+
+                if (m_flush)
+                    m_stream.flush();
             }
 
         private:
             std::ofstream m_stream;
             size_t m_sequence;
+            bool m_flush;
         };
     } // namespace
 

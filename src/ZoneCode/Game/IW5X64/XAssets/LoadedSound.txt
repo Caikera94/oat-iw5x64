@@ -1,0 +1,13 @@
+// =========================================
+// LoadedSound
+// =========================================
+use LoadedSound;
+set block XFILE_BLOCK_TEMP;
+set string name;
+
+// MssSound
+use MssSound;
+set block data XFILE_BLOCK_TEMP;
+set reusable data;
+set count data data_len;
+set action SetSoundData(MssSound);

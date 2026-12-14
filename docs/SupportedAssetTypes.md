@@ -81,9 +81,11 @@ using `Linker`):
 ## IW4MS (Call of Duty: Modern Warfare 2 - Microsoft x64 release)
 
 The retail Microsoft Store / GDK x64 release. Same content as IW4,
-different fastfile format. Needs an x64 build, and has to be named
-explicitly with `--game IW4MS` because its header is byte for byte
-identical to IW4's.
+different fastfile format. Needs an x64 build. Its header is byte for byte
+identical to IW4's; unsigned zones (the Steam x64 update ships them) are told
+apart from the first inflated bytes (see `Loading/ZoneWordSizeDetection.h`),
+signed ones still have to be named explicitly with `--game IW4MS`. All 96 zones
+of the Steam x64 release load with every block size matching.
 
 Because it is the same game as IW4, a zone can be written back out as the
 other one instead of being dumped: `--convert-to IW4MS` on an IW4 zone and
@@ -174,6 +176,27 @@ from this table.
 | TracerDef                 | ✅               | ✅               |                                                                                                               |
 | VehicleDef                | ✅               | ✅               |                                                                                                               |
 | AddonMapEnts              | ⁉️              | ❌               | MapEnts String can be exported. Binary data currently not.                                                    |
+
+## IW5X64 (Call of Duty: Modern Warfare 3 - Steam x64 release)
+
+The x64 build of MW3 shipped by the Steam update (`iw5sp.exe`/`iw5mp.exe` are x64). Same content as IW5,
+different fastfile layout: serialized pointers are 8 bytes and structures follow the x64 ABI. Needs an x64 build.
+
+The header is byte for byte identical to IW5's, so the game is told apart from the first inflated bytes of the
+XAssetList (see `ZoneWordSizeDetectionIW5X64.h`) and needs no `--game` option. Asset support is the same as IW5.
+
+Layout differences from a plain x64 recompile of the IW5 structures, all verified against retail
+`code_post_gfx.ff` and `common.ff` (both load with every block size matching exactly):
+
+- `Material` has no `subMaterials` member (0x80 byte body).
+- `XModel::invHighMipRadius` is 4 bytes inline, not a pointer (0x1A0 byte body).
+- `MssSound` is the XAudio2 `WAVEFORMATEX` shape also used by IW4MS.
+- `MSSSpeakerLevels` holds a byte count and a pointer to level triples like IW4MS, but packed to 4 (12 bytes).
+- `clipMap_t` ends with 44 bytes of padding instead of 20 (0x200 byte body).
+- `FxGlassPieceDynamics` is 48 bytes (runtime block), as in IW4MS.
+- `water_t` is the IW4MS shape: three float arrays of M * N (H0Part0, H0Part1, wTerm), 0x60 byte body.
+
+Signed zones (the multiplayer ones) are detected too. All 282 retail zones load with every block size matching.
 
 ## T4 (Call of Duty: World at War)
 

@@ -161,7 +161,8 @@ namespace
             }
 
             const auto* zoneDefWriter = IZoneDefWriter::GetZoneDefWriterForGame(zone.m_game_id);
-            auto assetTypes = m_args.m_specified_asset_types.empty() ? std::vector<bool>() : ObjWriting::Configuration.AssetTypesToHandleBitfield;
+            auto assetTypes = !m_args.m_restrict_zone_def || m_args.m_specified_asset_types.empty() ? std::vector<bool>()
+                                                                                                  : ObjWriting::Configuration.AssetTypesToHandleBitfield;
             zoneDefWriter->WriteZoneDef(zoneDefinitionFile, zone, m_args.m_use_gdt, m_args.m_minimal_zone_def, std::move(assetTypes));
 
             zoneDefinitionFile.close();

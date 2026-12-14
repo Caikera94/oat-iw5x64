@@ -12,7 +12,7 @@
 #include "Writing/Steps/StepAddOutputProcessor.h"
 #include "Writing/Steps/StepWriteTimestamp.h"
 #include "Writing/Steps/StepWriteXBlockSizes.h"
-#include "Writing/Steps/StepWriteZero.h"
+#include "Writing/Steps/StepWriteByte.h"
 #include "Writing/Steps/StepWriteZoneContentToFile.h"
 #include "Writing/Steps/StepWriteZoneContentToMemory.h"
 #include "Writing/Steps/StepWriteZoneHeader.h"
@@ -77,7 +77,8 @@ namespace IW4MS
 
         writer->AddWritingStep(std::make_unique<StepWriteZoneHeader>(CreateHeader()));
 
-        writer->AddWritingStep(std::make_unique<StepWriteZero>(1));
+        // Every retail x64 fastfile (MW2 and MW3) has 1 in this byte; the x86 OAT writes 0.
+        writer->AddWritingStep(std::make_unique<StepWriteByte>(1));
         writer->AddWritingStep(std::make_unique<StepWriteTimestamp>());
 
         writer->AddWritingStep(std::make_unique<StepAddOutputProcessor>(std::make_unique<OutputProcessorDeflate>()));

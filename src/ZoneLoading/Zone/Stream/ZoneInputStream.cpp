@@ -9,6 +9,7 @@
 #include "Zone/Stream/ZoneStreamTrace.h"
 
 #include <cassert>
+#include <format>
 #include <cstring>
 #include <iostream>
 #include <ranges>
@@ -203,7 +204,7 @@ namespace
 
         void LoadDataRaw(void* dst, const size_t size) override
         {
-            m_stream.Load(dst, size);
+            StreamLoad(dst, size);
         }
 
         void LoadDataInBlock(void* dst, const size_t size) override
@@ -226,7 +227,7 @@ namespace
             }
             else
             {
-                m_stream.Load(dst, size);
+                StreamLoad(dst, size);
             }
         }
 
@@ -252,7 +253,7 @@ namespace
                 if (offset >= block->m_buffer_size)
                     throw BlockOverflowException(block);
 
-                m_stream.Load(&byte, 1);
+                StreamLoad(&byte, 1);
                 block->m_buffer[offset++] = byte;
             } while (byte != 0);
 
@@ -275,7 +276,7 @@ namespace
             }
 
             m_fill_buffer.resize(size);
-            m_stream.Load(m_fill_buffer.data(), size);
+            StreamLoad(m_fill_buffer.data(), size);
             return ZoneStreamFillReadAccessor(m_fill_buffer.data(), size, m_pointer_byte_count, 0);
         }
 
@@ -295,7 +296,7 @@ namespace
             }
 
             m_fill_buffer.resize(appendOffset + appendSize);
-            m_stream.Load(m_fill_buffer.data() + appendOffset, appendSize);
+            StreamLoad(m_fill_buffer.data() + appendOffset, appendSize);
             return ZoneStreamFillReadAccessor(m_fill_buffer.data(), m_last_fill_size, m_pointer_byte_count, 0);
         }
 
@@ -518,6 +519,14 @@ namespace
         }
 
     private:
+        // Reads from the inflated zone stream and counts the bytes, so the stream trace can say where in the
+        // inflated data each read happened (compare it with a hex dump of the zone to find a layout error).
+        void StreamLoad(void* dst, const size_t size)
+        {
+            m_stream.Load(dst, size);
+            m_stream_pos += size;
+        }
+
         void LoadDataFromBlock(const XBlock& block, void* dst, const size_t size)
         {
             const auto offsetBefore = m_block_offsets[block.m_index];
@@ -527,7 +536,7 @@ namespace
             {
             case XBlockType::BLOCK_TYPE_TEMP:
             case XBlockType::BLOCK_TYPE_NORMAL:
-                m_stream.Load(dst, size);
+                StreamLoad(dst, size);
                 break;
 
             case XBlockType::BLOCK_TYPE_RUNTIME:
@@ -542,7 +551,13 @@ namespace
 
             IncBlockPos(block, size);
 
-            zone_trace::Record(operation, block.m_index, offsetBefore, m_block_offsets[block.m_index], size);
+            if (zone_trace::Enabled())
+                zone_trace::Record(operation,
+                                   block.m_index,
+                                   offsetBefore,
+                                   m_block_offsets[block.m_index],
+                                   size,
+                                   std::format("@{:x}", m_stream_pos - (operation == zone_trace::op::READ ? size : 0u)));
         }
 
         void IncBlockPos(const XBlock& block, const size_t size)
@@ -607,6 +622,7 @@ namespace
         std::stack<XBlock*> m_block_stack;
         std::stack<size_t> m_temp_offsets;
         ILoadingStream& m_stream;
+        size_t m_stream_pos = 0u;
 
         MemoryManager& m_memory;
 

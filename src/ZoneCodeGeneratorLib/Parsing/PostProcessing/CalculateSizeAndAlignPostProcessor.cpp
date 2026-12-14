@@ -52,7 +52,10 @@ namespace
                 if (!CalculateFields(repository, member->m_type_declaration.get()))
                     return false;
 
-                const auto memberAlignment = member->GetAlignment();
+                // Like MSVC, #pragma pack caps the alignment a member contributes to the structure, not
+                // only its offset. Otherwise a packed struct holding a pointer would be padded back to
+                // the pointer size (e.g. 16 instead of 12 bytes under pack(4) on x64).
+                const auto memberAlignment = member->GetForceAlignment() ? member->GetAlignment() : std::min(member->GetAlignment(), definition->m_pack);
                 definition->m_alignment = std::max(memberAlignment, definition->m_alignment);
             }
         }

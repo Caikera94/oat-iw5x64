@@ -5,6 +5,7 @@
 #include "Game/IW4/GameIW4.h"
 #include "Game/IW4/IW4.h"
 #include "Game/IW4/ZoneConstantsIW4.h"
+#include "Loading/ZoneWordSizeDetection.h"
 #include "Loading/Processor/ProcessorAuthedBlocks.h"
 #include "Loading/Processor/ProcessorCaptureData.h"
 #include "Loading/Processor/ProcessorIW4xDecryption.h"
@@ -73,6 +74,11 @@ namespace
 
                 return std::nullopt;
             }
+
+            // MW2 x64 (IW4MS) fastfiles, signed (multiplayer) and unsigned, share these headers. IW4 XFile is
+            // size, externalSize, blockSize[8], so the XAssetList starts at 0x28.
+            if (zone_word_size::IsZoneX64(filePeek, 0x28u))
+                return std::nullopt;
 
             if (!memcmp(header.m_magic, ZoneConstants::MAGIC_SIGNED_INFINITY_WARD, std::char_traits<char>::length(ZoneConstants::MAGIC_SIGNED_INFINITY_WARD)))
             {

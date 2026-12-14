@@ -4,6 +4,7 @@
 #include "IW4/GameIW4.h"
 #include "IW4MS/GameIW4MS.h"
 #include "IW5/GameIW5.h"
+#include "IW5X64/GameIW5X64.h"
 #include "QOS/GameQOS.h"
 #include "T4/GameT4.h"
 #include "T5/GameT5.h"
@@ -19,6 +20,7 @@ IGame* IGame::GetGameById(GameId gameId)
         new IW4::Game(),
         new IW4MS::Game(),
         new IW5::Game(),
+        new IW5X64::Game(),
         new QOS::Game(),
         new T4::Game(),
         new T5::Game(),

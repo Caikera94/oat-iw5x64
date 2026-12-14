@@ -1,4 +1,4 @@
-#options GAME(IW3, IW4, IW4MS, IW5, T5, T6)
+#options GAME(IW3, IW4, IW4MS, IW5, IW5X64, T5, T6)
 
 #filename "Game/" + GAME + "/Techset/TechniqueCompiler" + GAME + ".cpp"
 
@@ -21,6 +21,11 @@
 #elif GAME == "IW5"
 #define FEATURE_IW5
 #define IS_DX9
+#elif GAME == "IW5X64"
+// IW5X64 is IW5 built for x64, so it takes the same branches as IW5.
+#define FEATURE_IW5
+#define IS_DX9
+#define FEATURE_IW5X64
 #elif GAME == "T5"
 #define FEATURE_T5
 #define IS_DX9

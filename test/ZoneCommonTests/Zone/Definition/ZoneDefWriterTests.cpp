@@ -29,6 +29,8 @@ namespace test::zone::definition::zone_def_writer
 
     TEST_CASE("ZoneDefWriter: Writes every asset without asset types", "[zonedefinition]")
     {
+        // Assets keep the order they have in the zone, menu lists included. Listing the menu lists first made
+        // relinked MW2 x64 zones load menus before "$default" and the game failed on startup.
         Zone zone("test", 0, GameId::IW4, GamePlatform::PC);
         AddAssets(zone);
 
@@ -36,11 +38,11 @@ namespace test::zone::definition::zone_def_writer
 >game,IW4
 
 localize,test
-menulist,ui_mp/test.txt
 image,unused_image
 material,white
 material,,black
 menu,main
+menulist,ui_mp/test.txt
 )");
     }
 
@@ -56,10 +58,10 @@ menu,main
         REQUIRE(WriteZoneDef(zone, std::move(assetTypes)) == R"(// Call Of Duty: Modern Warfare 2
 >game,IW4
 
-menulist,ui_mp/test.txt
 material,,white
 material,,black
 menu,main
+menulist,ui_mp/test.txt
 )");
     }
 } // namespace test::zone::definition::zone_def_writer

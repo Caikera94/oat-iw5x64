@@ -4,6 +4,7 @@
 #include "Game/IW4/ZoneLoaderFactoryIW4.h"
 #include "Game/IW4MS/ZoneLoaderFactoryIW4MS.h"
 #include "Game/IW5/ZoneLoaderFactoryIW5.h"
+#include "Game/IW5X64/ZoneLoaderFactoryIW5X64.h"
 #include "Game/QOS/ZoneLoaderFactoryQOS.h"
 #include "Game/T4/ZoneLoaderFactoryT4.h"
 #include "Game/T5/ZoneLoaderFactoryT5.h"
@@ -18,6 +19,7 @@ const IZoneLoaderFactory* IZoneLoaderFactory::GetZoneLoaderFactoryForGame(GameId
         new IW4::ZoneLoaderFactory(),
         new IW4MS::ZoneLoaderFactory(),
         new IW5::ZoneLoaderFactory(),
+        new IW5X64::ZoneLoaderFactory(),
         new QOS::ZoneLoaderFactory(),
         new T4::ZoneLoaderFactory(),
         new T5::ZoneLoaderFactory(),

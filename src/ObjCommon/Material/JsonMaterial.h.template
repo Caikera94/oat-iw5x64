@@ -1,4 +1,4 @@
-#options GAME (IW3, IW4, IW4MS, IW5, T4, T5, T6)
+#options GAME (IW3, IW4, IW4MS, IW5, IW5X64, T4, T5, T6)
 
 #filename "Game/" + GAME + "/Material/JsonMaterial" + GAME + ".h"
 
@@ -16,6 +16,11 @@
 #elif GAME == "IW5"
 #define FEATURE_IW5
 #define HAS_WATER
+#elif GAME == "IW5X64"
+// IW5X64 is IW5 built for x64, so it takes the same branches as IW5.
+#define FEATURE_IW5
+#define HAS_WATER
+#define FEATURE_IW5X64
 #elif GAME == "T4"
 #define FEATURE_T4
 #define HAS_WATER
@@ -305,7 +310,7 @@ namespace GAME
         int m;
         int n;
         std::string h0;
-#ifdef FEATURE_IW4MS
+#if defined(FEATURE_IW4MS) || defined(FEATURE_IW5X64)
         // This build stores H0 planar, so the second half needs its own field.
         std::string h0Part1;
 #endif
@@ -325,7 +330,7 @@ namespace GAME
         m,
         n,
         h0,
-#ifdef FEATURE_IW4MS
+#if defined(FEATURE_IW4MS) || defined(FEATURE_IW5X64)
         h0Part1,
 #endif
         wTerm,

@@ -201,6 +201,7 @@ GameGlobalAssetPools* GameGlobalAssetPools::GetGlobalPoolsForGame(GameId gameId)
         new GameGlobalAssetPools(GameId::IW4),
         new GameGlobalAssetPools(GameId::IW4MS),
         new GameGlobalAssetPools(GameId::IW5),
+        new GameGlobalAssetPools(GameId::IW5X64),
         new GameGlobalAssetPools(GameId::QOS),
         new GameGlobalAssetPools(GameId::T4),
         new GameGlobalAssetPools(GameId::T5),

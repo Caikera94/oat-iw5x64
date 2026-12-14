@@ -4,6 +4,7 @@
 #include "Game/IW4/ObjWriterIW4.h"
 #include "Game/IW4MS/ObjWriterIW4MS.h"
 #include "Game/IW5/ObjWriterIW5.h"
+#include "Game/IW5X64/ObjWriterIW5X64.h"
 #include "Game/QOS/ObjWriterQOS.h"
 #include "Game/T4/ObjWriterT4.h"
 #include "Game/T5/ObjWriterT5.h"
@@ -48,6 +49,7 @@ IObjWriter* IObjWriter::GetObjWriterForGame(GameId game)
         new IW4::ObjWriter(),
         new IW4MS::ObjWriter(),
         new IW5::ObjWriter(),
+        new IW5X64::ObjWriter(),
         new QOS::ObjWriter(),
         new T4::ObjWriter(),
         new T5::ObjWriter(),

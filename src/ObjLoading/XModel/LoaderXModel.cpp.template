@@ -1,4 +1,4 @@
-#options GAME(IW3, IW4, IW4MS, IW5, T4, T5, T6)
+#options GAME(IW3, IW4, IW4MS, IW5, IW5X64, T4, T5, T6)
 
 #filename "Game/" + GAME + "/XModel/LoaderXModel" + GAME + ".cpp"
 
@@ -21,6 +21,11 @@
 #elif GAME == "IW5"
 #define FEATURE_IW5
 #define EVEN_TRI_COUNT
+#elif GAME == "IW5X64"
+// IW5X64 is IW5 built for x64, so it takes the same branches as IW5.
+#define FEATURE_IW5
+#define EVEN_TRI_COUNT
+#define FEATURE_IW5X64
 #elif GAME == "T4"
 #define FEATURE_T4
 #define EVEN_TRI_COUNT
