@@ -1,6 +1,8 @@
 #include "Linker.h"
 #include "Utils/Logging/Log.h"
 
+#include <exception>
+
 int main(const int argc, const char** argv)
 {
     con::init();
@@ -13,7 +15,15 @@ int main(const int argc, const char** argv)
     if (!shouldContinue)
         return 0;
 
-    const auto linker = Linker::Create(std::move(args));
+    try
+    {
+        const auto linker = Linker::Create(std::move(args));
 
-    return linker->Start() ? 0 : 1;
+        return linker->Start() ? 0 : 1;
+    }
+    catch (const std::exception& e)
+    {
+        con::error("Linker failed: {}", e.what());
+        return 1;
+    }
 }

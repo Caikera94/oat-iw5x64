@@ -8,8 +8,46 @@
 
 namespace fs = std::filesystem;
 
+namespace
+{
+    // Reports data that could not be written, which std::ofstream would silently drop on destruction
+    class CheckedFileStream final : public std::ofstream
+    {
+    public:
+        CheckedFileStream(std::ofstream stream, std::string fileName, std::shared_ptr<size_t> incompleteFileCount)
+            : std::ofstream(std::move(stream)),
+              m_file_name(std::move(fileName)),
+              m_incomplete_file_count(std::move(incompleteFileCount))
+        {
+        }
+
+        ~CheckedFileStream() override
+        {
+            const auto writeFailed = bad();
+            clear();
+            close();
+
+            if (writeFailed || fail())
+            {
+                con::error("Failed to write all data to file '{}', the disk may be full", m_file_name);
+                ++*m_incomplete_file_count;
+            }
+        }
+
+        CheckedFileStream(const CheckedFileStream& other) = delete;
+        CheckedFileStream(CheckedFileStream&& other) noexcept = delete;
+        CheckedFileStream& operator=(const CheckedFileStream& other) = delete;
+        CheckedFileStream& operator=(CheckedFileStream&& other) noexcept = delete;
+
+    private:
+        std::string m_file_name;
+        std::shared_ptr<size_t> m_incomplete_file_count;
+    };
+} // namespace
+
 OutputPathFilesystem::OutputPathFilesystem(const fs::path& path)
-    : m_path(fs::weakly_canonical(path))
+    : m_path(fs::weakly_canonical(path)),
+      m_incomplete_file_count(std::make_shared<size_t>(0uz))
 {
 }
 
@@ -44,5 +82,10 @@ std::unique_ptr<std::ostream> OutputPathFilesystem::Open(const std::string& file
         return nullptr;
     }
 
-    return std::make_unique<std::ofstream>(std::move(stream));
+    return std::make_unique<CheckedFileStream>(std::move(stream), fileName, m_incomplete_file_count);
+}
+
+size_t OutputPathFilesystem::IncompleteFileCount() const
+{
+    return *m_incomplete_file_count;
 }

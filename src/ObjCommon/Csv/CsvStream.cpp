@@ -69,8 +69,9 @@ bool CsvCell::AsUInt32(uint32_t& out) const
     return true;
 }
 
-CsvInputStream::CsvInputStream(std::istream& stream)
-    : m_stream(stream)
+CsvInputStream::CsvInputStream(std::istream& stream, const CsvWhitespace whitespace)
+    : m_stream(stream),
+      m_whitespace(whitespace)
 {
 }
 
@@ -116,6 +117,7 @@ bool CsvInputStream::EmitNextRow(const std::function<void(std::string)>& cb) con
     const auto startedWithEof = c == EOF;
     auto inQuotes = c == '"';
     std::ostringstream col;
+    const auto keepWhitespace = m_whitespace == CsvWhitespace::KEEP;
     auto content = false;
 
     if (inQuotes)
@@ -141,7 +143,7 @@ bool CsvInputStream::EmitNextRow(const std::function<void(std::string)>& cb) con
             }
             else if (isspace(c))
             {
-                if (content)
+                if (content || keepWhitespace)
                     col << static_cast<char>(c);
             }
             else
@@ -153,7 +155,8 @@ bool CsvInputStream::EmitNextRow(const std::function<void(std::string)>& cb) con
         else if (c == CSV_SEPARATOR)
         {
             auto value = col.str();
-            utils::StringTrimR(value);
+            if (!keepWhitespace)
+                utils::StringTrimR(value);
             cb(std::move(value));
             col.clear();
             col.str(std::string());
@@ -168,9 +171,11 @@ bool CsvInputStream::EmitNextRow(const std::function<void(std::string)>& cb) con
         }
         else if (c == '\r')
         {
-            c = m_stream.get();
-            if (c == '\n')
+            if (m_stream.peek() == '\n')
+            {
+                m_stream.get();
                 break;
+            }
             col << '\r';
         }
         else if (c == '\n')
@@ -179,7 +184,7 @@ bool CsvInputStream::EmitNextRow(const std::function<void(std::string)>& cb) con
         }
         else if (isspace(c))
         {
-            if (content)
+            if (content || keepWhitespace)
                 col << static_cast<char>(c);
         }
         else
@@ -194,7 +199,8 @@ bool CsvInputStream::EmitNextRow(const std::function<void(std::string)>& cb) con
     if (!startedWithEof)
     {
         auto value = col.str();
-        utils::StringTrimR(value);
+        if (!keepWhitespace)
+            utils::StringTrimR(value);
         cb(std::move(value));
     }
 
@@ -211,7 +217,7 @@ namespace
                 outContainsQuote = true;
             else if (c == CSV_SEPARATOR)
                 outContainsSeparator = true;
-            else if (c == '\n')
+            else if (c == '\n' || c == '\r')
                 outContainsNewLine = true;
         }
     }

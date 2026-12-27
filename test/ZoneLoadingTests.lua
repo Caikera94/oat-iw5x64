@@ -47,10 +47,12 @@ function ZoneLoadingTests:project()
 		ObjCommonTestUtils:include(includes)
 		ZoneLoading:include(includes)
 		catch2:include(includes)
+		zlib:include(includes)
 
 		links:linkto(ObjCommonTestUtils)
 		links:linkto(ZoneLoading)
 		links:linkto(catch2)
+		links:linkto(zlib)
 		links:linkto(Catch2Common)
 		links:linkall()
 end

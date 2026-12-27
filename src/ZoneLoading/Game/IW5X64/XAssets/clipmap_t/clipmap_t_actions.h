@@ -10,6 +10,7 @@ namespace IW5X64
     public:
         explicit Actions_clipMap_t(Zone& zone);
 
+        void OnClipMapLoaded(clipMap_t* clipMap) const;
         void ReallocClipInfo(const ClipInfo* clipInfo, clipMap_t* clipMap) const;
     };
 } // namespace IW5X64

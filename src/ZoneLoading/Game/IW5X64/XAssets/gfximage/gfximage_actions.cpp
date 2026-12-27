@@ -12,7 +12,7 @@ Actions_GfxImage::Actions_GfxImage(Zone& zone)
 
 void Actions_GfxImage::OnImageLoaded(GfxImage* image) const
 {
-    image->cardMemory.platform[0] = 0;
+    // Unlike for x86, cardMemory is kept as is, so relinked zones have the same values as the original ones.
 }
 
 void Actions_GfxImage::LoadImageData(GfxImageLoadDef* loadDef, GfxImage* image) const

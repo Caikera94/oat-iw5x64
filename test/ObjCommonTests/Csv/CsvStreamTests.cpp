@@ -74,6 +74,14 @@ namespace
             REQUIRE(ss.str() == ("one,\"two\nvalue\",three"));
         }
 
+        SECTION("Ensure can write csv value with carriage return")
+        {
+            outputStream.WriteColumn("a\rb");
+            outputStream.NextRow();
+
+            REQUIRE(ss.str() == "\"a\rb\"\n");
+        }
+
         SECTION("Ensure can write csv value with all special cases")
         {
             outputStream.WriteColumn("one");
@@ -189,6 +197,43 @@ namespace
             REQUIRE(row[0] == "one");
             REQUIRE(row[1] == "two\nvalue,with\"alot\nof,special cases");
             REQUIRE(row[2] == "three");
+        }
+
+        SECTION("Trims whitespace around cells by default")
+        {
+            std::istringstream ss("  one , two  \n , three");
+            CsvInputStream inputStream(ss);
+
+            std::vector<std::string> row;
+            REQUIRE(inputStream.NextRow(row));
+            REQUIRE(row == std::vector<std::string>{"one", "two"});
+            REQUIRE(inputStream.NextRow(row));
+            REQUIRE(row == std::vector<std::string>{"", "three"});
+        }
+
+        SECTION("Does not lose characters following a lone carriage return")
+        {
+            std::istringstream ss("a\rb,c\r,d\r\ne");
+            const CsvInputStream stream(ss, CsvWhitespace::KEEP);
+
+            std::vector<std::string> cells;
+            REQUIRE(stream.NextRow(cells));
+            REQUIRE(cells == std::vector<std::string>{"a\rb", "c\r", "d"});
+            REQUIRE(stream.NextRow(cells));
+            REQUIRE(cells == std::vector<std::string>{"e"});
+        }
+
+        SECTION("Keeps whitespace around cells when requested")
+        {
+            std::istringstream ss("  one , two  \r\n ,\" three \"\r\n");
+            CsvInputStream inputStream(ss, CsvWhitespace::KEEP);
+
+            std::vector<std::string> row;
+            REQUIRE(inputStream.NextRow(row));
+            REQUIRE(row == std::vector<std::string>{"  one ", " two  "});
+            REQUIRE(inputStream.NextRow(row));
+            REQUIRE(row == std::vector<std::string>{" ", " three "});
+            REQUIRE_FALSE(inputStream.NextRow(row));
         }
     }
 } // namespace

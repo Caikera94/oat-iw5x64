@@ -1,6 +1,7 @@
 #include "StepAllocXBlocks.h"
 
 #include "Loading/Exception/InvalidXBlockSizeException.h"
+#include "Loading/Exception/UnexpectedEndOfFileException.h"
 
 namespace
 {
@@ -14,7 +15,9 @@ namespace
             const auto blockCount = static_cast<unsigned>(zoneLoader.m_blocks.size());
 
             std::vector<xblock_size_t> blockSizes(blockCount);
-            stream.Load(blockSizes.data(), sizeof(xblock_size_t) * blockCount);
+            const auto blockSizesLength = sizeof(xblock_size_t) * blockCount;
+            if (stream.Load(blockSizes.data(), blockSizesLength) != blockSizesLength)
+                throw UnexpectedEndOfFileException();
 
             uint64_t totalMemory = 0;
             for (unsigned int block = 0; block < blockCount; block++)

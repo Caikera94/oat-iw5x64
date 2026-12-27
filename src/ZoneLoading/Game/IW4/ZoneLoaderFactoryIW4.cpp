@@ -49,7 +49,8 @@ namespace
 
     std::optional<ZoneLoaderInspectionResultIW4> InspectZoneHeaderIw4(ZoneDataPeeking& filePeek)
     {
-        const auto& header = filePeek.PeekStruct<ZoneHeader>();
+        // Copied since peeking more data for the word size invalidates references
+        const auto header = filePeek.PeekStruct<ZoneHeader>();
         if (endianness::FromLittleEndian(header.m_version) == ZoneConstants::ZONE_VERSION_PC)
         {
             if (!memcmp(header.m_magic, ZoneConstants::MAGIC_IW4X, std::char_traits<char>::length(ZoneConstants::MAGIC_IW4X)))

@@ -46,6 +46,10 @@ public:
         AssetMarker<Asset_t> marker(registrationPreparation);
         marker.Mark(existingAsset->Asset());
 
+        // The asset would keep pointing to the dependency that does not exist in the created zone
+        if (registrationPreparation.Failed())
+            return AssetCreationResult::Failure();
+
         auto* newAsset = context.AddAsset(std::move(registration));
         // Make sure we remember this asset came from a different zone
         newAsset->m_zone = existingAsset->m_zone;

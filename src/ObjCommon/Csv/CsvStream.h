@@ -19,10 +19,18 @@ public:
     std::string m_value;
 };
 
+enum class CsvWhitespace : std::uint8_t
+{
+    // Remove whitespace at the start and end of each cell
+    TRIM,
+    // Keep cells exactly as they are written
+    KEEP,
+};
+
 class CsvInputStream
 {
 public:
-    explicit CsvInputStream(std::istream& stream);
+    explicit CsvInputStream(std::istream& stream, CsvWhitespace whitespace = CsvWhitespace::TRIM);
 
     bool NextRow(std::vector<CsvCell>& out) const;
     bool NextRow(std::vector<std::string>& out) const;
@@ -32,6 +40,7 @@ private:
     bool EmitNextRow(const std::function<void(std::string)>& cb) const;
 
     std::istream& m_stream;
+    CsvWhitespace m_whitespace;
 };
 
 class CsvOutputStream

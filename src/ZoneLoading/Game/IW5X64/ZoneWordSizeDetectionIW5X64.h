@@ -17,8 +17,8 @@ namespace IW5X64
      * At +0x34 an x86 zone holds assetCount, which is never 0 nor -1 in a real zone, while an x64
      * zone holds the low half of a serialized pointer, which is always 0 or -1 (FOLLOWING).
      *
-     * \return true for x64 zones, false for x86 zones. Signed zones and anything that cannot be
-     *         inflated are reported as x86 so they keep loading as plain IW5.
+     * \return true for x64 zones, false for x86 zones. Works for signed and unsigned zones. Anything that
+     *         cannot be inflated is reported as x86 so it keeps loading as plain IW5.
      */
     bool IsZoneX64(ZoneDataPeeking& filePeek);
 } // namespace IW5X64

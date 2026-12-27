@@ -1,5 +1,7 @@
 #include "StepLoadZoneSizes.h"
 
+#include "Loading/Exception/UnexpectedEndOfFileException.h"
+
 namespace
 {
     class StepLoadZoneSizes final : public step::IStepLoadZoneSizes
@@ -13,8 +15,9 @@ namespace
 
         void PerformStep(ZoneLoader& zoneLoader, ILoadingStream& stream) override
         {
-            stream.Load(&m_size, sizeof(m_size));
-            stream.Load(&m_external_size, sizeof(m_external_size));
+            if (stream.Load(&m_size, sizeof(m_size)) != sizeof(m_size)
+                || stream.Load(&m_external_size, sizeof(m_external_size)) != sizeof(m_external_size))
+                throw UnexpectedEndOfFileException();
         }
 
         [[nodiscard]] uint32_t GetSize() const override

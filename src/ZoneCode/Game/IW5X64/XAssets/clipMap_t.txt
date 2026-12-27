@@ -3,6 +3,7 @@
 // =========================================
 use clipMap_t;
 set block XFILE_BLOCK_TEMP;
+set action OnClipMapLoaded(clipMap_t);
 set string name;
 set block pInfo XFILE_BLOCK_TEMP;
 set reusable pInfo;

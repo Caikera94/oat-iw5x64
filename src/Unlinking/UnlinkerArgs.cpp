@@ -97,8 +97,8 @@ const CommandLineOption* const OPTION_GAME =
     CommandLineOption::Builder::Create()
     .WithLongName("game")
     .WithDescription("Loads zones as the specified game instead of detecting the game from the fastfile header. "
-                     "Required for IW4MS, whose retail Microsoft x64 fastfiles have the same header as retail IW4 x86 ones. "
-                     "IW5X64 (MW3 Steam x64) is detected automatically and needs an x64 build. "
+                     "MW2 (IW4, IW4MS) and MW3 (IW5, IW5X64) zones are told apart automatically. "
+                     "IW4MS and IW5X64 need an x64 build. "
                      "Valid values: IW3, IW4, IW4MS, IW5, IW5X64, T4, T5, T6.")
     .WithParameter("gameName")
     .Build();

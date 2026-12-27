@@ -295,6 +295,13 @@ namespace
                     con::error("Dumping zone failed!");
                     return false;
                 }
+
+                const auto failedFileCount = context.FailedFileCount() + outputFolderOutputPath.IncompleteFileCount();
+                if (failedFileCount > 0)
+                {
+                    con::error("{} files of zone \"{}\" could not be written", failedFileCount, zone.m_name);
+                    return false;
+                }
             }
 
             return true;
@@ -307,7 +314,7 @@ namespace
                 if (!fs::is_regular_file(zonePath))
                 {
                     con::error("Could not find file \"{}\".", zonePath);
-                    continue;
+                    return false;
                 }
 
                 auto absoluteZoneDirectory = absolute(std::filesystem::path(zonePath).remove_filename()).string();
@@ -395,12 +402,15 @@ namespace
         bool UnlinkZones(SharedSearchPaths& paths) const
         {
             ReferencedSearchPaths previousSearchPaths;
+            auto result = true;
 
             for (const auto& zonePath : m_args.m_zones_to_unlink)
             {
                 if (!fs::is_regular_file(zonePath))
                 {
+                    // Still handle the other zones but do not report success
                     con::error("Could not find file \"{}\".", zonePath);
+                    result = false;
                     continue;
                 }
 
@@ -454,7 +464,7 @@ namespace
 
             previousSearchPaths.Clear();
 
-            return true;
+            return result;
         }
 
         static void Summarize(const bool result)

@@ -126,7 +126,8 @@ namespace
 
 std::optional<ZoneLoaderInspectionResult> ZoneLoaderFactory::InspectZoneHeader(ZoneDataPeeking& filePeek) const
 {
-    const auto& header = filePeek.PeekStruct<ZoneHeader>();
+    // Copied since peeking more data for the word size invalidates references
+    const auto header = filePeek.PeekStruct<ZoneHeader>();
     if (header.m_version != ZoneConstants::ZONE_VERSION)
         return std::nullopt;
 

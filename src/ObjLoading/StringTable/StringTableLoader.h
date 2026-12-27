@@ -32,7 +32,8 @@ namespace string_table
             std::vector<std::vector<std::string>> csvLines;
             std::vector<std::string> currentLine;
             auto maxCols = 0u;
-            const CsvInputStream csv(stream);
+            // Retail string tables contain cells with leading and trailing whitespace, so it is part of the value
+            const CsvInputStream csv(stream, CsvWhitespace::KEEP);
 
             while (csv.NextRow(currentLine))
             {

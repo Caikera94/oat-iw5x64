@@ -182,7 +182,9 @@ void ContentWriter::WriteContent(ZoneOutputStream& stream)
     static_assert(offsetof(XAssetList, stringList) == 0u);
     static_assert(offsetof(XAssetList, assetCount) == 16u);
     static_assert(offsetof(XAssetList, assets) == 24u);
-    varXAssetListWritten = m_stream->WriteDataRaw(&assetList, sizeof(assetList));
+    // Retail zones account for the asset list in the temp block size.
+    m_stream->PushBlock(XFILE_BLOCK_TEMP);
+    varXAssetListWritten = m_stream->WriteDataInBlock(&assetList, sizeof(assetList));
 
     m_stream->PushBlock(XFILE_BLOCK_VIRTUAL);
 
@@ -200,6 +202,7 @@ void ContentWriter::WriteContent(ZoneOutputStream& stream)
         m_stream->MarkFollowing(varXAssetListWritten.AtOffset(24));
     }
 
+    m_stream->PopBlock();
     m_stream->PopBlock();
 }
 

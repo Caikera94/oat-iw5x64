@@ -4,6 +4,7 @@
 #include "Loading/Exception/InvalidOffsetBlockException.h"
 #include "Loading/Exception/InvalidOffsetBlockOffsetException.h"
 #include "Loading/Exception/OutOfBlockBoundsException.h"
+#include "Loading/Exception/UnexpectedEndOfFileException.h"
 #include "Utils/Alignment.h"
 #include "Utils/Logging/Log.h"
 #include "Zone/Stream/ZoneStreamTrace.h"
@@ -523,7 +524,9 @@ namespace
         // inflated data each read happened (compare it with a hex dump of the zone to find a layout error).
         void StreamLoad(void* dst, const size_t size)
         {
-            m_stream.Load(dst, size);
+            if (m_stream.Load(dst, size) != size)
+                throw UnexpectedEndOfFileException();
+
             m_stream_pos += size;
         }
 

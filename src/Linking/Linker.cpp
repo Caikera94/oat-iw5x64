@@ -314,9 +314,14 @@ namespace
             return zone_creator::CreateZoneForDefinition(zoneDefinition.m_game, context);
         }
 
-        static bool WriteZoneToFile(IOutputPath& outPath, const Zone& zone)
+        static bool WriteZoneToFile(IOutputPath& outPath, const fs::path& outDir, const Zone& zone)
         {
-            const auto stream = outPath.Open(std::format("{}.ff", zone.m_name));
+            // Write to a temporary file first, so a failure never leaves a broken fastfile or destroys an existing one.
+            const auto fileName = std::format("{}.ff", zone.m_name);
+            const auto tempFileName = std::format("{}.tmp", fileName);
+            const auto tempFilePath = outDir / tempFileName;
+
+            auto stream = outPath.Open(tempFileName);
             if (!stream)
             {
                 con::error("Failed to open file for zone: {}", zone.m_name);
@@ -325,15 +330,61 @@ namespace
 
             con::info("Building zone \"{}\"", zone.m_name);
 
-            if (!ZoneWriting::WriteZone(*stream, zone))
+            const auto written = ZoneWriting::WriteZone(*stream, zone);
+            stream.reset();
+
+            std::error_code ec;
+            if (!written)
             {
                 con::error("Writing zone failed.");
+                fs::remove(tempFilePath, ec);
+                return false;
+            }
+
+            fs::rename(tempFilePath, outDir / fileName, ec);
+            if (ec)
+            {
+                con::error("Failed to replace \"{}\": {}", fileName, ec.message());
+                fs::remove(tempFilePath, ec);
                 return false;
             }
 
             con::info("Created zone \"{}\"", zone.m_name);
 
             return true;
+        }
+
+        /**
+         * \brief Warns when rebuilding a loaded zone drops assets of it, for example because a localize key is missing from its .str file.
+         */
+        void WarnAboutAssetsMissingFromLoadedZone(const Zone& zone) const
+        {
+            constexpr auto MAX_NAMED_ASSETS = 10uz;
+
+            for (const auto& loadedZone : m_loaded_zones)
+            {
+                if (loadedZone->m_name != zone.m_name || loadedZone->m_game_id != zone.m_game_id)
+                    continue;
+
+                const auto* game = IGame::GetGameById(zone.m_game_id);
+                auto missingCount = 0uz;
+                for (const auto* asset : loadedZone->m_pools)
+                {
+                    if (asset->IsReference() || zone.m_pools.GetAssetOrAssetReference(asset->m_type, asset->m_name))
+                        continue;
+
+                    if (missingCount++ < MAX_NAMED_ASSETS)
+                    {
+                        con::warn("The loaded zone \"{}\" has {} \"{}\" but the built zone does not",
+                                  zone.m_name,
+                                  game->GetAssetTypeName(asset->m_type).value_or("unknown"),
+                                  asset->m_name);
+                    }
+                }
+
+                if (missingCount > MAX_NAMED_ASSETS)
+                    con::warn("In total {} assets of the loaded zone \"{}\" are missing from the built zone", missingCount, zone.m_name);
+            }
         }
 
         bool BuildFastFile(LinkerPathManager& paths, const std::string& projectName, const std::string& targetName, ZoneDefinition& zoneDefinition) const
@@ -348,7 +399,10 @@ namespace
             const auto zone = CreateZoneForDefinition(paths, outDir, cacheDir, targetName, zoneDefinition);
             auto result = zone != nullptr;
             if (zone)
-                result = WriteZoneToFile(outputPath, *zone);
+            {
+                WarnAboutAssetsMissingFromLoadedZone(*zone);
+                result = WriteZoneToFile(outputPath, outDir, *zone);
+            }
 
             return result;
         }
@@ -388,6 +442,8 @@ namespace
                         }
                     }
                 }
+                else
+                    con::warn("Zone \"{}\" has no assets, not creating a fastfile", targetName);
             }
 
             return true;

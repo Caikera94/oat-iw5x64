@@ -85,5 +85,11 @@ bool ZoneWriter::WriteZone(std::ostream& stream)
 
     endStream->Flush();
 
+    if (!stream.good())
+    {
+        con::error("Writing fastfile failed: could not write all data to the output file, the disk may be full");
+        return false;
+    }
+
     return true;
 }
